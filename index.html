@@ -149,6 +149,18 @@
         </div>
       </section>
 
+      <section class="section showcase" id="showcase" aria-labelledby="showcase-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="showcase-title">Spin through the lineup</h2>
+            <p>Drag to rotate, then select a product to see what it does.</p>
+          </div>
+        </div>
+        <div class="carousel" data-carousel role="group" aria-label="Published products, drag or use the arrow keys to rotate">
+          <div class="carousel-cylinder" data-cylinder></div>
+        </div>
+      </section>
+
       <section class="section about" id="about" aria-labelledby="about-title">
         <div class="wrap about-grid">
           <h2 id="about-title">I make complex crypto work easier to navigate.</h2>
@@ -262,7 +274,24 @@
       </div>
     </footer>
 
+    <div class="product-modal" data-modal hidden>
+      <div class="modal-backdrop" data-modal-close></div>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-cover" data-modal-cover></div>
+        <div class="modal-body">
+          <h3 id="modal-title" data-modal-name></h3>
+          <p data-modal-desc></p>
+          <p class="modal-tags" data-modal-tags></p>
+          <div class="modal-actions">
+            <a class="button button-dark" href="#" target="_blank" rel="noreferrer" data-modal-link>Visit <span data-modal-link-name></span><span class="sr-only"> (opens in a new tab)</span></a>
+            <button class="button button-line" type="button" data-modal-close data-modal-close-button>Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="aurora.js"></script>
     <script src="script.js"></script>
+    <script src="carousel.js"></script>
   </body>
 </html>
