@@ -373,6 +373,7 @@ h3 {
   min-height: 48px;
   align-items: center;
   justify-content: center;
+  gap: 0.3em;
   padding: 0 26px;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -733,6 +734,247 @@ h3 {
 
 .footer-inner a:hover {
   color: #ffffff;
+}
+
+/* Showcase: 3D carousel */
+
+.cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  aspect-ratio: 1;
+  padding: 22px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, var(--g1), transparent 62%),
+    radial-gradient(100% 90% at 0% 100%, var(--g2), transparent 58%),
+    var(--g3);
+  color: #ffffff;
+}
+
+.cover .preview-name {
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+}
+
+.showcase {
+  --focus: #9db1ff;
+  overflow: hidden;
+  padding-block: clamp(80px, 11vw, 150px);
+  background: var(--night);
+  color: #ffffff;
+}
+
+.showcase .section-head {
+  margin-bottom: clamp(12px, 3vw, 32px);
+}
+
+.showcase .section-head p {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.carousel {
+  position: relative;
+  height: 520px;
+  perspective: 1000px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+
+.carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.carousel-cylinder {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.carousel-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: inherit;
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.carousel-face .cover {
+  width: 100%;
+  pointer-events: none;
+}
+
+.carousel-face:focus-visible {
+  outline: none;
+}
+
+.carousel-face:focus-visible .cover {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Product details */
+
+.product-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: hidden auto;
+  padding: 20px;
+}
+
+.product-modal[hidden] {
+  display: none;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 9, 20, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+
+.product-modal.is-open .modal-backdrop {
+  opacity: 1;
+}
+
+.modal-panel {
+  --focus: #2848f5;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 44px);
+  align-items: center;
+  width: min(900px, 100%);
+  padding: clamp(14px, 2.4vw, 22px);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0);
+  color: var(--ink);
+  transition: background-color 350ms ease;
+}
+
+.product-modal.is-open .modal-panel {
+  background: var(--surface);
+}
+
+.modal-cover .cover {
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 32px);
+}
+
+.modal-cover .preview-name {
+  font-size: clamp(2.8rem, 6vw, 4.6rem);
+}
+
+.modal-body {
+  padding: 0 clamp(4px, 1.6vw, 20px) 4px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 300ms ease,
+    transform 400ms var(--ease);
+}
+
+.product-modal.is-open .modal-body {
+  opacity: 1;
+  transform: none;
+  transition-delay: 220ms;
+}
+
+.modal-body h3 {
+  margin-bottom: 12px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-stretch: 85%;
+}
+
+.modal-body p {
+  margin-bottom: 14px;
+  color: var(--muted);
+}
+
+.modal-body .modal-tags {
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.button-dark {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.button-dark:hover {
+  background: var(--cobalt);
+}
+
+.button-line {
+  border-color: #b9c1cf;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.button-line:hover {
+  border-color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .carousel {
+    height: 400px;
+  }
+
+  .cover {
+    padding: 16px;
+  }
+
+  .cover .preview-name {
+    font-size: 2rem;
+  }
+
+  .modal-panel {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Responsive */
