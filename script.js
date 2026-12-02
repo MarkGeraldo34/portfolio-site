@@ -1,16 +1,17 @@
 const header = document.querySelector("[data-header]");
+const hero = document.querySelector(".hero");
 const navToggle = document.querySelector(".nav-toggle");
 const navLinks = [...document.querySelectorAll(".site-nav a")];
 const sections = navLinks
   .map((link) => document.querySelector(link.getAttribute("href")))
   .filter(Boolean);
-const scrollStack = document.querySelector("[data-scroll-stack]");
-const stackCards = scrollStack ? [...scrollStack.querySelectorAll("[data-stack-card]")] : [];
+const work = document.querySelector("[data-work]");
 
 document.querySelector("[data-year]").textContent = new Date().getFullYear();
 
 function setHeaderState() {
-  header.classList.toggle("is-scrolled", window.scrollY > 16);
+  const pastHero = window.scrollY > hero.offsetHeight - header.offsetHeight;
+  header.classList.toggle("is-light", pastHero);
 }
 
 function setActiveNav() {
@@ -28,61 +29,57 @@ function setActiveNav() {
   });
 }
 
-function closeNav() {
-  document.body.classList.remove("nav-open");
-  header.classList.remove("nav-active");
-  navToggle.setAttribute("aria-expanded", "false");
-}
-
-function updateScrollStack() {
-  if (!scrollStack || !stackCards.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
-  const rect = scrollStack.getBoundingClientRect();
-  const scrollDistance = scrollStack.offsetHeight - window.innerHeight;
-  const progress = Math.min(1, Math.max(0, -rect.top / Math.max(scrollDistance, 1)));
-  const transitionCount = Math.max(stackCards.length - 1, 1);
-  const stage = progress * transitionCount;
-
-  stackCards.forEach((card, index) => {
-    let translateY;
-    let scale = 1;
-
-    if (index === 0 || stage >= index) {
-      const stackDepth = Math.max(0, stage - index);
-      translateY = -stackDepth * 48;
-      scale = 1 - stackDepth * 0.038;
-    } else if (stage <= index - 1) {
-      translateY = window.innerHeight * 0.95;
-    } else {
-      const entryProgress = stage - (index - 1);
-      translateY = (1 - entryProgress) * window.innerHeight * 0.95;
-    }
-
-    card.style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`;
-  });
+function setNav(open) {
+  document.body.classList.toggle("nav-open", open);
+  header.classList.toggle("nav-active", open);
+  navToggle.setAttribute("aria-expanded", String(open));
 }
 
 navToggle.addEventListener("click", () => {
-  const isOpen = navToggle.getAttribute("aria-expanded") === "true";
-  document.body.classList.toggle("nav-open", !isOpen);
-  header.classList.toggle("nav-active", !isOpen);
-  navToggle.setAttribute("aria-expanded", String(!isOpen));
+  setNav(navToggle.getAttribute("aria-expanded") !== "true");
 });
 
-navLinks.forEach((link) => link.addEventListener("click", closeNav));
+navLinks.forEach((link) => link.addEventListener("click", () => setNav(false)));
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") {
+    setNav(false);
+    navToggle.focus();
+  }
+});
 
 window.addEventListener(
   "scroll",
   () => {
     setHeaderState();
     setActiveNav();
-    updateScrollStack();
   },
   { passive: true },
 );
-window.addEventListener("resize", updateScrollStack);
+window.addEventListener("resize", setHeaderState);
 setHeaderState();
 setActiveNav();
-updateScrollStack();
+
+// Work index: the preview tile follows the row you hover or focus.
+if (work) {
+  const list = work.querySelector(".work-list");
+  const rows = [...work.querySelectorAll(".work-row")];
+  const tiles = [...work.querySelectorAll(".preview-tile")];
+
+  function activate(row) {
+    rows.forEach((item) => item.classList.toggle("is-active", item === row));
+    tiles.forEach((tile) => {
+      tile.classList.toggle("is-active", tile.dataset.preview === row.dataset.project);
+    });
+  }
+
+  rows.forEach((row) => {
+    row.addEventListener("mouseenter", () => {
+      list.classList.add("has-hover");
+      activate(row);
+    });
+    row.addEventListener("focus", () => activate(row));
+  });
+
+  list.addEventListener("mouseleave", () => list.classList.remove("has-hover"));
+}

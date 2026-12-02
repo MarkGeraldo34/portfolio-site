@@ -117,9 +117,9 @@
     colors: gl.getUniformLocation(program, "uColors"),
   };
   const colors = new Float32Array([
-    0.07, 0.43, 0.36,
-    0.19, 0.65, 0.56,
-    0.84, 0.60, 0.18,
+    0.16, 0.28, 1.0,
+    0.52, 0.34, 1.0,
+    0.22, 0.78, 0.92,
   ]);
   const startedAt = performance.now();
   let frame = 0;
