@@ -555,6 +555,11 @@ h3 {
   overflow-wrap: anywhere;
 }
 
+/* Per-row copies of the preview tile, shown on small screens only */
+.work-row .row-tile {
+  display: none;
+}
+
 /* About */
 
 .about {
@@ -742,6 +747,57 @@ h3 {
     display: none;
   }
 
+  .work-row {
+    gap: 4px 24px;
+  }
+
+  .work-row .row-tile {
+    position: relative;
+    inset: auto;
+    display: flex;
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 20px;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 20px;
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+    transition:
+      opacity 600ms ease,
+      transform 700ms var(--ease);
+  }
+
+  .work-row .row-tile.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .work-row .row-tile::before {
+    position: absolute;
+    inset: -15%;
+    background:
+      radial-gradient(60% 70% at var(--x1, 20%) var(--y1, 30%), var(--g1), transparent 70%),
+      radial-gradient(55% 65% at var(--x2, 80%) var(--y2, 75%), var(--g2), transparent 70%);
+    content: "";
+    opacity: 0.9;
+    animation: tile-drift 9s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+
+  .work-row .row-tile.is-visible::before {
+    animation-play-state: running;
+  }
+
+  .work-row .row-tile > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .work-row .row-tile .preview-name {
+    font-size: clamp(2.4rem, 13vw, 3.6rem);
+  }
+
   .work-list.has-hover .work-row:not(.is-active) {
     opacity: 1;
   }
@@ -818,6 +874,16 @@ h3 {
   .skills > div {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+}
+
+@keyframes tile-drift {
+  from {
+    transform: translate3d(-6%, -4%, 0) scale(1.05);
+  }
+
+  to {
+    transform: translate3d(6%, 5%, 0) scale(1.15);
   }
 }
 
