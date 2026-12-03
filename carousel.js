@@ -27,6 +27,21 @@
     cover.style.setProperty("--g1", product.g[0]);
     cover.style.setProperty("--g2", product.g[1]);
     cover.style.setProperty("--g3", product.g[2]);
+    if (product.logo) {
+      const logo = document.createElement("img");
+      logo.className = "cover-logo";
+      logo.src = product.logo;
+      logo.alt = "";
+      logo.width = 64;
+      logo.height = 64;
+      logo.decoding = "async";
+      cover.append(logo);
+    } else {
+      const monogram = document.createElement("span");
+      monogram.className = "cover-logo is-monogram";
+      monogram.textContent = (product.name.match(/[A-Z]/g) || [product.name[0]]).slice(0, 2).join("");
+      cover.append(monogram);
+    }
     [
       ["preview-kind", product.kind],
       ["preview-name", product.name],
