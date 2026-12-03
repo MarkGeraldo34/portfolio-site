@@ -723,29 +723,22 @@ h3 {
   width: 72px;
   height: 72px;
   margin-bottom: auto;
-  padding: 7px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.95);
   object-fit: contain;
-  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  object-position: left top;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
 }
 
-.cover-logo.is-monogram {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  color: var(--night);
-  font-family: var(--display);
-  font-size: 1.7rem;
-  font-weight: 760;
-  font-stretch: 80%;
-  letter-spacing: -0.02em;
+@supports (color: color-mix(in srgb, red, blue)) {
+  .cover-logo {
+    filter:
+      drop-shadow(0 0 16px color-mix(in srgb, var(--g1) 55%, transparent))
+      drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+  }
 }
 
 .modal-cover .cover-logo {
-  width: 84px;
-  height: 84px;
-  border-radius: 24px;
+  width: 88px;
+  height: 88px;
 }
 
 .carousel-face {
@@ -923,10 +916,8 @@ body.modal-open {
   }
 
   .cover-logo {
-    width: 54px;
-    height: 54px;
-    padding: 5px;
-    border-radius: 16px;
+    width: 56px;
+    height: 56px;
   }
 
   .modal-panel {

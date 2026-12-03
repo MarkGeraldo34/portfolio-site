@@ -36,11 +36,6 @@
       logo.height = 64;
       logo.decoding = "async";
       cover.append(logo);
-    } else {
-      const monogram = document.createElement("span");
-      monogram.className = "cover-logo is-monogram";
-      monogram.textContent = (product.name.match(/[A-Z]/g) || [product.name[0]]).slice(0, 2).join("");
-      cover.append(monogram);
     }
     [
       ["preview-kind", product.kind],
