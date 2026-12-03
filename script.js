@@ -1,5 +1,4 @@
 const header = document.querySelector("[data-header]");
-const hero = document.querySelector(".hero");
 const navToggle = document.querySelector(".nav-toggle");
 const navLinks = [...document.querySelectorAll(".site-nav a")];
 const sections = navLinks
@@ -9,8 +8,7 @@ const sections = navLinks
 document.querySelector("[data-year]").textContent = new Date().getFullYear();
 
 function setHeaderState() {
-  const pastHero = window.scrollY > hero.offsetHeight - header.offsetHeight;
-  header.classList.toggle("is-light", pastHero);
+  header.classList.toggle("is-light", window.scrollY > 24);
 }
 
 function setActiveNav() {
