@@ -1,40 +1,42 @@
 // 3D cylinder carousel of the published products.
-// Cards are built from the project rows in the Work section, so the project
-// details only live in one place (index.html).
+// The product details live in the #products-data JSON block in index.html.
 (() => {
   const carousel = document.querySelector("[data-carousel]");
   const cylinder = document.querySelector("[data-cylinder]");
   const modal = document.querySelector("[data-modal]");
-  const rows = [...document.querySelectorAll(".work-row")];
-  if (!carousel || !cylinder || !modal || !rows.length) return;
+  const dataElement = document.getElementById("products-data");
+  if (!carousel || !cylinder || !modal || !dataElement) return;
+
+  let products = [];
+  try {
+    products = JSON.parse(dataElement.textContent);
+  } catch (error) {
+    return;
+  }
+  if (!products.length) return;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const smallScreen = window.matchMedia("(max-width: 640px)");
 
-  const products = rows
-    .map((row) => {
-      const id = row.dataset.project;
-      const tile = document.querySelector(`.work-preview .preview-tile[data-preview="${id}"]`);
-      if (!tile) return null;
-      return {
-        id,
-        name: row.querySelector("h3").textContent.trim(),
-        description: row.querySelector(".work-main p").textContent.trim(),
-        tags: row.querySelector(".work-tags").textContent.trim(),
-        href: row.href,
-        tile,
-      };
-    })
-    .filter(Boolean);
-
   const count = products.length;
   const step = 360 / count;
 
-  function makeCover(tile) {
-    const cover = tile.cloneNode(true);
-    cover.classList.remove("preview-tile", "is-active");
-    cover.classList.add("cover");
-    cover.removeAttribute("data-preview");
+  function makeCover(product) {
+    const cover = document.createElement("div");
+    cover.className = "cover";
+    cover.style.setProperty("--g1", product.g[0]);
+    cover.style.setProperty("--g2", product.g[1]);
+    cover.style.setProperty("--g3", product.g[2]);
+    [
+      ["preview-kind", product.kind],
+      ["preview-name", product.name],
+      ["preview-url", product.url],
+    ].forEach(([className, text]) => {
+      const line = document.createElement("span");
+      line.className = className;
+      line.textContent = text;
+      cover.append(line);
+    });
     return cover;
   }
 
@@ -45,7 +47,7 @@
     face.type = "button";
     face.className = "carousel-face";
     face.setAttribute("aria-label", `${product.name}: view details`);
-    face.append(makeCover(product.tile));
+    face.append(makeCover(product));
     face.dataset.index = String(index);
     cylinder.append(face);
     return face;
@@ -264,7 +266,7 @@
     sourceFace = faces[index];
     clearTimeout(closeTimer);
 
-    modalCover.replaceChildren(makeCover(product.tile));
+    modalCover.replaceChildren(makeCover(product));
     modalName.textContent = product.name;
     modalDesc.textContent = product.description;
     modalTags.textContent = product.tags;
