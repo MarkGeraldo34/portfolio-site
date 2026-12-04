@@ -660,6 +660,36 @@ h3 {
     transform 300ms var(--ease);
 }
 
+button.icon-link {
+  position: relative;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.copy-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--night-deep);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 200ms ease, transform 250ms var(--ease);
+}
+
+.copy-tip.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 .icon-link svg {
   width: 22px;
   height: 22px;

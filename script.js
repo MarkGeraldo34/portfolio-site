@@ -91,3 +91,24 @@ if (slideshow) {
   document.addEventListener("visibilitychange", () => (document.hidden ? stopSlides() : startSlides()));
   startSlides();
 }
+
+// Discord has no profile link without a numeric ID, so the icon copies the username.
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  const tip = button.querySelector(".copy-tip");
+  let timer = 0;
+
+  button.addEventListener("click", async () => {
+    const value = button.dataset.copy;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(value);
+      ok = true;
+    } catch (error) {
+      ok = false;
+    }
+    tip.textContent = ok ? "Copied: " + value : "Discord: " + value;
+    tip.classList.add("is-visible");
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => tip.classList.remove("is-visible"), 2200);
+  });
+});
