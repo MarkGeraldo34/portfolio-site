@@ -16,6 +16,8 @@ Then visit `http://127.0.0.1:8123/`.
   gradient colours. The 3D carousel and its details panel are built from it by `carousel.js`.
 - **Logos:** each product's logo is a file in `assets/logos/`, set with the `logo` field in the
   JSON block. Use a transparent PNG or SVG; the card colours come from the `g` field.
+- **Hero photos:** the slideshow images are in `assets/photos/`, listed as `.slide` blocks in the
+  hero of `index.html` (they are shown in black and white by a CSS filter in `styles.css`).
 - **Colours and type:** the design tokens are at the top of `styles.css`.
 - **Hero background:** `aurora.js` draws the animated aurora. Its three colours are in the
   `colors` array.
