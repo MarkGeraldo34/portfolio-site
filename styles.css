@@ -636,19 +636,35 @@ h3 {
 .contact-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 32px;
+  gap: 14px;
   margin-top: clamp(28px, 4vw, 44px);
-  font-weight: 600;
 }
 
-.contact-links a {
-  padding-block: 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-  transition: border-color 200ms ease, color 200ms ease;
+.icon-link {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  color: #ffffff;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 300ms var(--ease);
 }
 
-.contact-links a:hover {
+.icon-link svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-link:hover {
   border-color: #ffffff;
+  background: #ffffff;
+  color: var(--night-deep);
+  transform: translateY(-3px);
 }
 
 .site-footer {
