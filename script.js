@@ -62,7 +62,6 @@ const slideshow = document.querySelector("[data-slideshow]");
 
 if (slideshow) {
   const slides = [...slideshow.querySelectorAll(".slide")];
-  const dots = [...slideshow.querySelectorAll(".slide-dot")];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let current = 0;
   let timer = 0;
@@ -73,7 +72,6 @@ if (slideshow) {
       slide.classList.toggle("is-active", i === current);
       slide.setAttribute("aria-hidden", String(i !== current));
     });
-    dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === current)));
   }
 
   function stopSlides() {
@@ -85,13 +83,6 @@ if (slideshow) {
     if (reduceMotion.matches || document.hidden) return;
     timer = window.setInterval(() => showSlide(current + 1), 5000);
   }
-
-  dots.forEach((dot, i) =>
-    dot.addEventListener("click", () => {
-      showSlide(i);
-      startSlides();
-    }),
-  );
 
   slideshow.addEventListener("mouseenter", stopSlides);
   slideshow.addEventListener("mouseleave", startSlides);
