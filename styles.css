@@ -607,30 +607,9 @@ h3 {
 
 .contact-copy {
   max-width: 44ch;
-  margin-bottom: clamp(32px, 5vw, 56px);
+  margin-bottom: 0;
   color: rgba(255, 255, 255, 0.78);
   font-size: 1.15rem;
-}
-
-.contact-email {
-  display: inline-block;
-  max-width: 100%;
-  padding-bottom: 6px;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
-  font-family: var(--display);
-  font-size: clamp(1.35rem, 4.6vw, 3.4rem);
-  font-weight: 650;
-  font-stretch: 85%;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-  transition: background-size 320ms var(--ease), color 200ms ease;
-}
-
-.contact-email:hover {
-  background-size: 0 2px;
-  background-position: 100% 100%;
-  color: #b9c6ff;
 }
 
 .contact-links {
