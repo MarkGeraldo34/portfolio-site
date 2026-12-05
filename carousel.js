@@ -1,11 +1,15 @@
-// 3D cylinder carousel of the published products.
-// The product details live in the #products-data JSON block in index.html.
+// Coverflow carousel of the published products: the active card sits in the middle,
+// its neighbours tilt back on either side. Product details live in the
+// #products-data JSON block in index.html.
 (() => {
   const carousel = document.querySelector("[data-carousel]");
-  const cylinder = document.querySelector("[data-cylinder]");
+  const stage = document.querySelector("[data-cylinder]");
+  const prevButton = document.querySelector("[data-carousel-prev]");
+  const nextButton = document.querySelector("[data-carousel-next]");
+  const status = document.querySelector("[data-carousel-status]");
   const modal = document.querySelector("[data-modal]");
   const dataElement = document.getElementById("products-data");
-  if (!carousel || !cylinder || !modal || !dataElement) return;
+  if (!carousel || !stage || !modal || !dataElement) return;
 
   let products = [];
   try {
@@ -19,7 +23,15 @@
   const smallScreen = window.matchMedia("(max-width: 640px)");
 
   const count = products.length;
-  const step = 360 / count;
+  const DEPTH = 180; // how far each step sinks away from the viewer
+  const ROTATION = 45; // tilt per step, in degrees
+  const MAX_TILT = 55;
+  const SCALE_STEP = 0.15;
+  const MIN_SCALE = 0.4;
+  const MAX_VISIBLE = 3;
+  const AUTOPLAY_DELAY = 4000;
+  const SWIPE_DISTANCE = 80;
+  const SWIPE_VELOCITY = 0.5; // px per ms
 
   function makeCover(product) {
     const cover = document.createElement("div");
@@ -50,202 +62,194 @@
     return cover;
   }
 
-  /* Build the faces */
+  /* Build the cards */
 
   const faces = products.map((product, index) => {
     const face = document.createElement("button");
     face.type = "button";
     face.className = "carousel-face";
-    face.setAttribute("aria-label", `${product.name}: view details`);
+    face.setAttribute("aria-label", `${product.name}: view details (${index + 1} of ${count})`);
     face.append(makeCover(product));
-    face.dataset.index = String(index);
-    cylinder.append(face);
+    stage.append(face);
     return face;
   });
 
-  function layoutFaces() {
-    const cylinderWidth = smallScreen.matches ? 1100 : 1800;
-    const faceWidth = cylinderWidth / count;
-    const radius = cylinderWidth / (2 * Math.PI);
-    faces.forEach((face, index) => {
-      face.style.width = `${faceWidth}px`;
-      face.style.marginLeft = `${-faceWidth / 2}px`;
-      face.style.transform = `rotateY(${index * step}deg) translateZ(${radius}px)`;
-    });
+  /* Position of every card, relative to the active one */
+
+  let active = 0;
+  let spacing = 230;
+  let previousOffsets = faces.map(() => null);
+
+  function circularOffset(index) {
+    const half = count / 2;
+    return ((((index - active + half) % count) + count) % count) - half;
   }
 
-  layoutFaces();
-  smallScreen.addEventListener("change", layoutFaces);
+  function render() {
+    faces.forEach((face, index) => {
+      const offset = circularOffset(index);
+      const isActive = offset === 0;
+      const visible = Math.abs(offset) <= MAX_VISIBLE;
+      const x = offset * spacing;
 
-  /* Rotation state and animation loop */
+      let transform;
+      if (reduceMotion.matches) {
+        transform = `translate3d(${x}px, 0, 0)`;
+      } else {
+        const tilt = Math.max(-MAX_TILT, Math.min(MAX_TILT, -offset * ROTATION));
+        const z = -Math.abs(offset) * DEPTH;
+        const scale = Math.max(1 - Math.abs(offset) * SCALE_STEP, MIN_SCALE);
+        transform = `translate3d(${x}px, 0, ${z}px) rotateY(${tilt}deg) scale(${scale})`;
+      }
 
-  let rotation = 0;
-  let velocity = 0; // degrees per 60fps frame
-  let tween = null;
-  let dragging = false;
+      // A card that wraps from one end to the other jumps instead of flying across.
+      const previous = previousOffsets[index];
+      const jump = previous === null || Math.abs(offset - previous) > count / 2;
+      if (jump) face.style.transition = "none";
+
+      face.style.transform = transform;
+      face.style.opacity = reduceMotion.matches ? (isActive ? "1" : "0") : visible ? "1" : "0";
+      face.style.zIndex = String(count - Math.abs(Math.round(offset)));
+      face.style.pointerEvents = visible ? "" : "none";
+      face.classList.toggle("is-active", isActive);
+      face.tabIndex = isActive ? 0 : -1;
+
+      if (jump) {
+        face.getBoundingClientRect(); // commit the jump, then animate again
+        face.style.transition = "";
+      }
+      previousOffsets[index] = offset;
+    });
+
+    if (status) status.textContent = `${products[active].name}, ${active + 1} of ${count}`;
+  }
+
+  function layout() {
+    const card = smallScreen.matches ? 230 : 300;
+    spacing = smallScreen.matches ? 160 : 230;
+    carousel.style.setProperty("--card", `${card}px`);
+    previousOffsets = faces.map(() => null);
+    render();
+  }
+
+  layout();
+  smallScreen.addEventListener("change", layout);
+  reduceMotion.addEventListener("change", layout);
+
+  /* Moving between cards, autoplay */
+
   let hovering = false;
-  let idleUntil = 0;
+  let focusInside = false;
   let inView = false;
   let modalOpen = false;
-  let running = false;
-  let lastTime = 0;
+  let timer = 0;
 
-  const easeOutCubic = (k) => 1 - Math.pow(1 - k, 3);
-
-  function apply() {
-    cylinder.style.transform = `rotate3d(0, 1, 0, ${rotation}deg)`;
+  function syncAutoplay() {
+    window.clearInterval(timer);
+    timer = 0;
+    if (reduceMotion.matches || document.hidden || hovering || focusInside || !inView || modalOpen || count < 2) return;
+    timer = window.setInterval(() => goTo(active + 1, false), AUTOPLAY_DELAY);
   }
 
-  function tweenTo(target, duration = 600) {
-    if (reduceMotion.matches) {
-      rotation = target;
-      tween = null;
-      apply();
-      return;
-    }
-    tween = { from: rotation, to: target, start: performance.now(), duration };
-    kick();
-  }
-
-  function snapToNearest() {
-    tweenTo(-Math.round(-rotation / step) * step, 500);
-  }
-
-  function bringToFront(index) {
-    const base = -index * step;
-    const delta = ((((base - rotation) % 360) + 540) % 360) - 180;
-    velocity = 0;
-    tweenTo(rotation + delta, 600);
-  }
-
-  function frontIndex() {
-    return ((Math.round(-rotation / step) % count) + count) % count;
-  }
-
-  function autoplayAllowed(now) {
-    return !reduceMotion.matches && !hovering && !carousel.matches(":focus-within") && now > idleUntil;
-  }
-
-  function frame(now) {
-    const dt = Math.min(3, (now - lastTime) / 16.67 || 1);
-    lastTime = now;
-
-    if (tween) {
-      const k = (now - tween.start) / tween.duration;
-      if (k >= 1) {
-        rotation = tween.to;
-        tween = null;
-      } else {
-        rotation = tween.from + (tween.to - tween.from) * easeOutCubic(k);
-      }
-    } else if (!dragging) {
-      if (Math.abs(velocity) > 0.03) {
-        rotation += velocity * dt;
-        velocity *= Math.pow(0.94, dt);
-        if (Math.abs(velocity) <= 0.03) {
-          velocity = 0;
-          snapToNearest();
-        }
-      } else if (autoplayAllowed(now)) {
-        rotation += 0.06 * dt;
-      }
-    }
-
-    apply();
-
-    if (inView && !modalOpen) {
-      requestAnimationFrame(frame);
-    } else {
-      running = false;
-    }
-  }
-
-  function kick() {
-    if (running || !inView || modalOpen) return;
-    running = true;
-    lastTime = performance.now();
-    requestAnimationFrame(frame);
+  function goTo(next, fromPerson = true) {
+    active = ((next % count) + count) % count;
+    render();
+    if (fromPerson) syncAutoplay();
   }
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       inView = entries[0].isIntersecting;
-      if (inView) kick();
+      syncAutoplay();
     }).observe(carousel);
   } else {
     inView = true;
-    kick();
   }
 
-  /* Drag to rotate */
+  document.addEventListener("visibilitychange", syncAutoplay);
+  carousel.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") {
+      hovering = true;
+      syncAutoplay();
+    }
+  });
+  carousel.addEventListener("pointerleave", () => {
+    hovering = false;
+    syncAutoplay();
+  });
+  carousel.addEventListener("focusin", (event) => {
+    // Only keyboard focus pauses the slideshow; a mouse click on a button should not stop it.
+    focusInside = event.target.matches(":focus-visible");
+    syncAutoplay();
+  });
+  carousel.addEventListener("focusout", () => {
+    focusInside = false;
+    syncAutoplay();
+  });
 
+  prevButton?.addEventListener("click", () => goTo(active - 1));
+  nextButton?.addEventListener("click", () => goTo(active + 1));
+
+  /* Drag or swipe to move */
+
+  let dragging = false;
   let startX = 0;
   let lastX = 0;
-  let lastMoveTime = 0;
+  let lastTime = 0;
+  let speed = 0;
   let travelled = 0;
 
   carousel.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 && event.pointerType === "mouse") return;
     dragging = true;
-    tween = null;
-    velocity = 0;
     travelled = 0;
+    speed = 0;
     startX = lastX = event.clientX;
-    lastMoveTime = performance.now();
+    lastTime = performance.now();
+    stage.style.transition = "none";
     carousel.classList.add("is-dragging");
   });
 
   window.addEventListener("pointermove", (event) => {
     if (!dragging) return;
     const now = performance.now();
-    const dx = event.clientX - lastX;
-    const dRotation = dx * 0.3;
-    rotation += dRotation;
-    travelled += Math.abs(dx);
-    const elapsed = Math.max(8, now - lastMoveTime);
-    velocity = velocity * 0.7 + ((dRotation / elapsed) * 16.67) * 0.3;
+    const dx = event.clientX - startX;
+    travelled = Math.max(travelled, Math.abs(dx));
+    speed = (event.clientX - lastX) / Math.max(1, now - lastTime);
     lastX = event.clientX;
-    lastMoveTime = now;
-    apply();
+    lastTime = now;
+    stage.style.transform = `translateX(${dx * 0.12}px)`; // a little give while dragging
   });
 
-  function endDrag() {
+  function endDrag(event) {
     if (!dragging) return;
     dragging = false;
     carousel.classList.remove("is-dragging");
-    idleUntil = performance.now() + 2500;
-    if (performance.now() - lastMoveTime > 80) velocity = 0;
-    velocity = Math.max(-3, Math.min(3, velocity));
-    if (Math.abs(velocity) <= 0.03) snapToNearest();
-    kick();
+    stage.style.transition = "";
+    stage.style.transform = "";
+
+    const dx = (event.clientX ?? lastX) - startX;
+    if (dx < -SWIPE_DISTANCE || speed < -SWIPE_VELOCITY) goTo(active + 1);
+    else if (dx > SWIPE_DISTANCE || speed > SWIPE_VELOCITY) goTo(active - 1);
   }
 
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
 
-  carousel.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") hovering = true;
-  });
-  carousel.addEventListener("pointerleave", () => {
-    hovering = false;
-    idleUntil = performance.now() + 1500;
-  });
-
-  /* Keyboard: arrows rotate, focusing a card brings it to the front */
+  /* Keyboard: arrows move between cards */
 
   carousel.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const next = frontIndex() + (event.key === "ArrowRight" ? 1 : -1);
-    const index = ((next % count) + count) % count;
-    faces[index].focus({ preventScroll: true });
+    goTo(active + (event.key === "ArrowRight" ? 1 : -1));
+    faces[active].focus({ preventScroll: true });
   });
 
   faces.forEach((face, index) => {
-    face.addEventListener("focus", () => bringToFront(index));
     face.addEventListener("click", () => {
       if (travelled > 6) return; // that was a drag, not a click
-      openModal(index);
+      if (index === active) openModal(index);
+      else goTo(index);
     });
   });
 
@@ -284,6 +288,7 @@
     modalLinkName.textContent = product.name;
 
     modalOpen = true;
+    syncAutoplay();
     modal.hidden = false;
     document.body.classList.add("modal-open");
 
@@ -315,9 +320,8 @@
         modalCover.style.transform = "none";
         document.body.classList.remove("modal-open");
         modalOpen = false;
-        idleUntil = performance.now() + 2500;
         sourceFace.focus({ preventScroll: true });
-        kick();
+        syncAutoplay();
       },
       reduceMotion.matches ? 0 : 500,
     );
@@ -346,6 +350,4 @@
       }
     }
   });
-
-  apply();
 })();

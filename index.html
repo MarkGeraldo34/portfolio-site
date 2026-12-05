@@ -73,11 +73,20 @@
         <div class="wrap">
           <div class="section-head">
             <h2 id="work-title">Products I&rsquo;ve published</h2>
-            <p>Independent projects, built and shipped with AI-assisted tools. Drag to rotate, then select a product to see what it does.</p>
+            <p>Independent projects, built and shipped with AI-assisted tools. Swipe or use the arrows to browse, then select the centre card to see what it does.</p>
           </div>
         </div>
-        <div class="carousel" data-carousel role="group" aria-label="Published products, drag or use the arrow keys to rotate">
-          <div class="carousel-cylinder" data-cylinder></div>
+        <div class="carousel" data-carousel role="group" aria-roledescription="carousel" aria-label="Published products, swipe or use the arrow keys to browse">
+          <div class="carousel-stage" data-cylinder></div>
+        </div>
+        <div class="carousel-controls">
+          <button class="carousel-button" type="button" data-carousel-prev aria-label="Previous product">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <p class="carousel-status" data-carousel-status aria-live="polite"></p>
+          <button class="carousel-button" type="button" data-carousel-next aria-label="Next product">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+          </button>
         </div>
         <noscript>
           <div class="wrap">
