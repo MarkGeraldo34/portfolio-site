@@ -290,18 +290,28 @@ h3 {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, min(440px, 36vw));
+  grid-template-columns: minmax(0, 1fr) minmax(240px, min(340px, 26vw));
   gap: clamp(32px, 5vw, 80px);
   align-items: end;
   padding-top: calc(var(--header-h) + 48px);
   padding-bottom: clamp(88px, 18vh, 170px);
 }
 
+/* A tall arch that the name runs across */
+.hero-text {
+  position: relative;
+  z-index: 3;
+}
+
 .hero-photos {
   position: relative;
-  aspect-ratio: 1;
+  --overlap: clamp(80px, 9vw, 130px);
+  justify-self: end;
+  width: calc(100% + var(--overlap));
+  margin-left: calc(-1 * var(--overlap));
+  aspect-ratio: 5 / 6;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: 999px 999px 32px 32px;
   background: var(--night-soft);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.12),
@@ -318,6 +328,16 @@ h3 {
 
 .slide.is-active {
   opacity: 1;
+}
+
+/* darkens the photo behind the name so the type stays readable */
+.hero-photos::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(90deg, rgba(6, 11, 24, 0.75), rgba(6, 11, 24, 0.15) 60%, transparent);
+  content: "";
+  pointer-events: none;
 }
 
 .slide img {
@@ -1022,7 +1042,13 @@ body.modal-open {
 
   .hero-photos {
     order: -1;
-    width: min(100%, 420px);
+    justify-self: start;
+    width: min(100%, 300px);
+    margin-left: 0;
+  }
+
+  .hero-photos::after {
+    display: none;
   }
 
   .hero h1 {
