@@ -162,11 +162,21 @@ h3 {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--display);
   font-size: 1.2rem;
   font-weight: 700;
   font-stretch: 85%;
   letter-spacing: -0.015em;
+}
+
+.brand-mark {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
 }
 
 .site-nav {
