@@ -549,7 +549,7 @@ h3 {
 }
 
 .glass,
-.about-grid,
+.skill,
 .timeline-item {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -561,12 +561,12 @@ h3 {
   backdrop-filter: blur(24px) saturate(150%);
 }
 
-.about-grid {
+.about-intro {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(32px, 6vw, 80px);
-  align-items: start;
-  padding: clamp(28px, 5vw, 64px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(28px, 6vw, 88px);
+  align-items: end;
+  margin-bottom: clamp(36px, 6vw, 64px);
 }
 
 .about h2 {
@@ -574,37 +574,63 @@ h3 {
   max-width: 14ch;
 }
 
-.about-copy p {
-  max-width: 58ch;
-  margin-bottom: 1.1em;
+.about-intro p {
+  max-width: 46ch;
+  margin: 0;
   font-size: 1.2rem;
   line-height: 1.65;
 }
 
 .skills {
-  margin: 40px 0 0;
-}
-
-.skills > div {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
-  gap: 20px;
-  padding-block: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
 }
 
-.skills > div:last-child {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+.skill {
+  position: relative;
+  padding: clamp(24px, 3vw, 34px);
+  overflow: hidden;
+  transition:
+    transform 350ms var(--ease),
+    border-color 250ms ease;
 }
 
-.skills dt {
+.skill::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), transparent 85%);
+  content: "";
+}
+
+.skill:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-4px);
+}
+
+.skill-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 26px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.skill dt {
+  margin-bottom: 8px;
   font-family: var(--display);
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 650;
   font-stretch: 88%;
 }
 
-.skills dd {
+.skill dd {
   margin: 0;
   color: var(--muted);
 }
@@ -612,27 +638,70 @@ h3 {
 /* Experience */
 
 .timeline {
+  position: relative;
   display: grid;
-  gap: 16px;
+  gap: 18px;
   margin: 0;
+  padding-left: 40px;
+}
+
+/* the rail the roles hang from */
+.timeline::before {
+  position: absolute;
+  top: 34px;
+  bottom: 34px;
+  left: 7px;
+  width: 2px;
+  background: linear-gradient(to bottom, #7b95ff, #a78bfa 55%, rgba(167, 139, 250, 0.15));
+  content: "";
 }
 
 .timeline-item {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 24px;
-  padding: clamp(22px, 3vw, 34px) clamp(22px, 3.5vw, 40px);
-  transition: border-color 250ms ease, background-color 250ms ease;
+  position: relative;
+  padding: clamp(22px, 3vw, 32px) clamp(22px, 3.5vw, 40px);
+  transition: border-color 250ms ease;
 }
 
 .timeline-item:hover {
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* hollow dot: a role that has finished */
+.timeline-item::before {
+  position: absolute;
+  top: 36px;
+  left: -40px;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid #a78bfa;
+  border-radius: 50%;
+  background: var(--night);
+  content: "";
+}
+
+/* filled dot: a role that is still going */
+.timeline-item.is-current::before {
+  border-color: transparent;
+  background: linear-gradient(135deg, #7b95ff, #4fd1e6);
+  box-shadow: 0 0 0 5px rgba(123, 149, 255, 0.2);
 }
 
 .timeline-date {
-  padding-top: 4px;
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 4px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
   color: var(--muted);
-  font-weight: 550;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.is-current .timeline-date {
+  border-color: rgba(123, 149, 255, 0.5);
+  background: rgba(123, 149, 255, 0.14);
+  color: #c9d4ff;
 }
 
 .timeline-item h3 {
@@ -1118,7 +1187,8 @@ body.modal-open {
     font-size: clamp(3.4rem, 15vw, 6.5rem);
   }
 
-  .about-grid {
+  .about-intro,
+  .skills {
     grid-template-columns: 1fr;
   }
 
@@ -1126,10 +1196,6 @@ body.modal-open {
     max-width: 18ch;
   }
 
-  .timeline-item {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -1178,14 +1244,22 @@ body.modal-open {
     display: none;
   }
 
-  .skills > div {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
-
-  .about-grid,
+  .skill,
   .timeline-item {
     border-radius: 22px;
+  }
+
+  .timeline {
+    padding-left: 30px;
+  }
+
+  .timeline::before {
+    left: 5px;
+  }
+
+  .timeline-item::before {
+    left: -30px;
+    top: 30px;
   }
 }
 
