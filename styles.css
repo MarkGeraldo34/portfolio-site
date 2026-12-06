@@ -518,7 +518,8 @@ h3 {
 /* Glass surfaces: frosted panels over soft colour glows */
 
 .about,
-.experience {
+.experience,
+.testimonials {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -526,7 +527,8 @@ h3 {
 }
 
 .about::before,
-.experience::before {
+.experience::before,
+.testimonials::before {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -550,6 +552,7 @@ h3 {
 
 .glass,
 .skill,
+.quote,
 .timeline-item {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -716,6 +719,88 @@ h3 {
   max-width: 62ch;
   margin-bottom: 0;
   color: var(--muted);
+}
+
+/* Testimonials */
+
+.testimonials::before {
+  background:
+    radial-gradient(40% 46% at 10% 20%, rgba(60, 200, 235, 0.26), transparent 70%),
+    radial-gradient(38% 46% at 92% 80%, rgba(140, 90, 255, 0.4), transparent 70%);
+}
+
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(24px, 3vw, 36px);
+}
+
+.quote blockquote {
+  margin: 0;
+}
+
+.quote blockquote p {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 650;
+  font-stretch: 88%;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.quote-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.quote-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7b95ff, #a78bfa);
+  color: #ffffff;
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.quote-name {
+  font-weight: 600;
+}
+
+.quote-link {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+
+.quote-link:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.quotes-more {
+  margin-top: 28px;
 }
 
 /* Contact */
@@ -1188,7 +1273,8 @@ body.modal-open {
   }
 
   .about-intro,
-  .skills {
+  .skills,
+  .quotes {
     grid-template-columns: 1fr;
   }
 
@@ -1245,6 +1331,7 @@ body.modal-open {
   }
 
   .skill,
+  .quote,
   .timeline-item {
     border-radius: 22px;
   }
