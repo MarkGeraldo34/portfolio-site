@@ -66,8 +66,21 @@ if (slideshow) {
   let current = 0;
   let timer = 0;
 
+  let leaveTimer = 0;
+
   function showSlide(index) {
-    current = (index + slides.length) % slides.length;
+    const next = (index + slides.length) % slides.length;
+    if (next === current) return;
+
+    // the photo on its way out stays underneath while the new one wipes in
+    const leaving = slides[current];
+    slides.forEach((slide) => slide !== leaving && slide.classList.remove("is-leaving"));
+    leaving.classList.remove("is-active");
+    leaving.classList.add("is-leaving");
+    window.clearTimeout(leaveTimer);
+    leaveTimer = window.setTimeout(() => leaving.classList.remove("is-leaving"), 1300);
+
+    current = next;
     slides.forEach((slide, i) => {
       slide.classList.toggle("is-active", i === current);
       slide.setAttribute("aria-hidden", String(i !== current));
