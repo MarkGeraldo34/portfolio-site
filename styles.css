@@ -460,6 +460,41 @@ h3 {
   animation-delay: 110ms;
 }
 
+.hero h1 {
+  margin-bottom: clamp(14px, 2vw, 22px);
+}
+
+.hero-alias {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 clamp(18px, 2.4vw, 26px);
+  animation: fade-up 800ms var(--ease) 480ms both;
+}
+
+/* a short gradient rule leads into the nickname */
+.hero-alias::before {
+  width: 36px;
+  height: 2px;
+  background: linear-gradient(90deg, #7b95ff, #4fd1e6);
+  content: "";
+}
+
+.hero-alias span {
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+.hero-alias strong {
+  color: #ffffff;
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  font-weight: 680;
+  font-stretch: 88%;
+  letter-spacing: -0.01em;
+}
+
 .hero-copy {
   max-width: 34ch;
   margin-bottom: 32px;
