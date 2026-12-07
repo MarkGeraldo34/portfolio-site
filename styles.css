@@ -383,25 +383,6 @@ h3 {
   transition: clip-path 1200ms cubic-bezier(0.77, 0, 0.18, 1);
 }
 
-.photo-chip {
-  position: absolute;
-  bottom: -16px;
-  left: 24px;
-  z-index: 4;
-  margin: 0;
-  padding: 10px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  background: rgba(10, 17, 36, 0.55);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  font-size: 0.95rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .slide img {
   display: block;
   width: 100%;
