@@ -131,90 +131,75 @@ const stack = document.querySelector("[data-stack]");
 
 if (stack) {
   const items = [...stack.querySelectorAll(".stack-item")];
-  const cards = items.map((item) => item.querySelector(".quote"));
   const nextButton = document.querySelector("[data-stack-next]");
   const reduceStack = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const SENSITIVITY = 180; // how far to drag before the card goes to the back
-  const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
+  // Resting offset and scale per position (0 is the front), and the wash over the cards behind.
+  const POSITIONS = [
+    { scale: 1, x: 0, y: 0, wash: 0 },
+    { scale: 0.95, x: 22, y: 18, wash: 0.2 },
+    { scale: 0.9, x: 44, y: 36, wash: 0.36 },
+  ];
+  const DRAG_THRESHOLD = 3; // px of travel before a press counts as a drag
 
-  // The last card in `order` is on top. Start with the first review on top.
-  let order = items.map((_, i) => i).reverse();
-
-  // A fixed, slightly different tilt for every card.
-  const tilts = cards.map((card) => {
-    let hash = 0;
-    for (const ch of card.textContent.trim()) hash = ((hash << 5) - hash + ch.charCodeAt(0)) | 0;
-    return (Math.abs(hash) % 1000) / 100 - 5;
-  });
+  // order[0] is the front card.
+  let order = items.map((_, i) => i);
 
   function render() {
     order.forEach((cardIndex, position) => {
       const item = items[cardIndex];
-      const rotateZ = (order.length - position - 1) * 4 + tilts[cardIndex];
-      const scale = 1 + position * 0.06 - order.length * 0.06;
-      item.style.zIndex = String(position + 1);
-      item.classList.toggle("is-top", position === order.length - 1);
+      const rest = POSITIONS[Math.min(position, POSITIONS.length - 1)];
+      const isFront = position === 0;
+      item.style.zIndex = String(items.length - position);
+      item.style.transform = `translate(${rest.x}px, ${rest.y}px) scale(${rest.scale})`;
+      item.style.setProperty("--wash", String(rest.wash));
+      item.classList.toggle("is-top", isFront);
+      item.tabIndex = isFront ? 0 : -1;
+      if (isFront) item.setAttribute("role", "group");
       item.querySelectorAll("a").forEach((link) => {
-        link.tabIndex = position === order.length - 1 ? 0 : -1; // only the top card's link is reachable
+        link.tabIndex = isFront ? 0 : -1; // only the front card's link is reachable
       });
-      cards[cardIndex].style.transform = reduceStack.matches ? "none" : `rotateZ(${rotateZ}deg) scale(${scale})`;
     });
   }
 
-  function sendToBack(cardIndex) {
-    order = [cardIndex, ...order.filter((i) => i !== cardIndex)];
+  function cycle() {
+    order = [...order.slice(1), order[0]];
     render();
   }
 
-  function sendTopToBack() {
-    sendToBack(order[order.length - 1]);
-  }
-
   render();
-  reduceStack.addEventListener("change", render);
-  nextButton?.addEventListener("click", sendTopToBack);
+  nextButton?.addEventListener("click", cycle);
 
   items.forEach((item, cardIndex) => {
     let startX = 0;
-    let startY = 0;
     let pointerId = null;
-    let moved = 0;
+    let dragged = false;
 
     item.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 && event.pointerType === "mouse") return;
       if (event.target.closest("a")) return;
-      if (order[order.length - 1] !== cardIndex) return;
+      if (order[0] !== cardIndex) return;
       pointerId = event.pointerId;
       startX = event.clientX;
-      startY = event.clientY;
-      moved = 0;
-      item.classList.add("is-dragging");
-      item.style.transition = "none";
+      dragged = false;
     });
 
     window.addEventListener("pointermove", (event) => {
-      if (pointerId !== event.pointerId) return;
+      if (pointerId !== event.pointerId || reduceStack.matches) return;
       const dx = event.clientX - startX;
-      const dy = event.clientY - startY;
-      moved = Math.max(moved, Math.abs(dx), Math.abs(dy));
-      // The card follows the pointer a little and leans into the drag.
-      const x = dx * 0.6;
-      const y = dy * 0.6;
-      item.style.transform = `translate(${x}px, ${y}px) rotateX(${clamp(-y * 0.6, 60)}deg) rotateY(${clamp(x * 0.6, 60)}deg)`;
+      if (!dragged && Math.abs(dx) < DRAG_THRESHOLD) return;
+      dragged = true;
+      item.classList.add("is-dragging");
+      item.style.transform = `translate(${dx}px, 0) scale(1)`; // horizontal only
     });
 
     function release(event) {
       if (pointerId !== event.pointerId) return;
       pointerId = null;
       item.classList.remove("is-dragging");
-      item.style.transition = reduceStack.matches ? "none" : "transform 600ms cubic-bezier(0.34, 1.4, 0.64, 1)";
-      item.style.transform = "";
-      const dx = event.clientX - startX;
-      const dy = event.clientY - startY;
-      const isTop = order[order.length - 1] === cardIndex;
-      if (isTop && (Math.abs(dx) > SENSITIVITY || Math.abs(dy) > SENSITIVITY)) {
-        sendToBack(cardIndex);
-        moved = 999; // the click that follows a drag is not a tap
+      if (dragged) {
+        // Any drag release sends the card to the back; it springs home first.
+        cycle();
+        item.dataset.justDragged = "1";
       }
     }
 
@@ -223,15 +208,25 @@ if (stack) {
 
     item.addEventListener("click", (event) => {
       if (event.target.closest("a")) return;
-      if (moved > 6) return;
-      if (order[order.length - 1] === cardIndex) sendToBack(cardIndex);
+      if (item.dataset.justDragged) {
+        delete item.dataset.justDragged; // the click that trails a drag is not a tap
+        return;
+      }
+      if (order[0] === cardIndex) cycle();
+    });
+
+    item.addEventListener("keydown", (event) => {
+      if (order[0] === cardIndex && event.target === item && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        cycle();
+      }
     });
   });
 
   stack.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
-      sendTopToBack();
+      cycle();
     }
   });
 }
