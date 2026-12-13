@@ -139,6 +139,7 @@ if (stack) {
     { scale: 0.95, x: 22, y: 18, wash: 0.2 },
     { scale: 0.9, x: 44, y: 36, wash: 0.36 },
   ];
+  const tight = window.matchMedia("(max-width: 560px)"); // smaller offsets on phones
   const DRAG_THRESHOLD = 3; // px of travel before a press counts as a drag
 
   // order[0] is the front card.
@@ -149,8 +150,9 @@ if (stack) {
       const item = items[cardIndex];
       const rest = POSITIONS[Math.min(position, POSITIONS.length - 1)];
       const isFront = position === 0;
+      const k = tight.matches ? 0.64 : 1;
       item.style.zIndex = String(items.length - position);
-      item.style.transform = `translate(${rest.x}px, ${rest.y}px) scale(${rest.scale})`;
+      item.style.transform = `translate(${rest.x * k}px, ${rest.y * k}px) scale(${rest.scale})`;
       item.style.setProperty("--wash", String(rest.wash));
       item.classList.toggle("is-top", isFront);
       item.tabIndex = isFront ? 0 : -1;
@@ -166,6 +168,7 @@ if (stack) {
     render();
   }
 
+  tight.addEventListener("change", render);
   render();
   nextButton?.addEventListener("click", cycle);
 
