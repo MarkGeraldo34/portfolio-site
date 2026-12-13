@@ -161,44 +161,6 @@ if (stack) {
         link.tabIndex = isFront ? 0 : -1; // only the front card's link is reachable
       });
     });
-    railButtons.forEach((button, cardIndex) => {
-      if (!button) return;
-      const isFront = order[0] === cardIndex;
-      button.classList.toggle("is-active", isFront);
-      button.setAttribute("aria-pressed", String(isFront));
-    });
-    if (count) count.textContent = `Review ${order[0] + 1} of ${items.length}`;
-  }
-
-  // A rail of reviewers: pick one to bring their card to the front.
-  const rail = document.querySelector("[data-stack-rail]");
-  const count = document.querySelector("[data-stack-count]");
-  const railButtons = items.map((item, cardIndex) => {
-    if (!rail) return null;
-    const card = item.querySelector(".quote");
-    const name = item.querySelector(".quote-name")?.textContent.trim() ?? "";
-    const li = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "rail-button";
-    button.style.setProperty("--accent", card.style.getPropertyValue("--accent"));
-    const avatar = document.createElement("span");
-    avatar.className = "rail-avatar";
-    avatar.setAttribute("aria-hidden", "true");
-    avatar.textContent = item.querySelector(".quote-avatar")?.textContent.trim() ?? "";
-    const label = document.createElement("span");
-    label.className = "rail-name";
-    label.textContent = name;
-    button.append(avatar, label);
-    button.addEventListener("click", () => bringToFront(cardIndex));
-    li.append(button);
-    rail.append(li);
-    return button;
-  });
-
-  function bringToFront(cardIndex) {
-    while (order[0] !== cardIndex) order = [...order.slice(1), order[0]];
-    render();
   }
 
   function cycle() {

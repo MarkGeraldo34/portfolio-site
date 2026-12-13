@@ -859,90 +859,11 @@ h3 {
   font-size: 1rem;
 }
 
-/* A rail of reviewers: pick a name to bring their card forward */
-.stack-rail {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  max-width: 460px;
-  margin: 28px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rail-button {
-  --accent: #7b95ff;
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px 8px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.05);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background 240ms var(--ease),
-    border-color 240ms var(--ease),
-    color 240ms var(--ease);
-}
-
-.rail-button:hover {
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.rail-button.is-active {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-  color: #ffffff;
-}
-
-.rail-button:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
-.rail-avatar {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #0a1124;
-  font-family: var(--display);
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.rail-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.stack-count {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .stack-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 32px;
 }
 
 /* A deck of cards: drag the top one sideways, or tap it, to send it to the back.
