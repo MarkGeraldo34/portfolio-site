@@ -1000,6 +1000,7 @@ h3 {
 /* a full written review: readable text rather than a headline */
 .quote .quote-body p {
   font-family: var(--text);
+  font-style: italic;
   font-size: 0.9rem;
   font-weight: 500;
   letter-spacing: 0;
