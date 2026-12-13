@@ -16,10 +16,6 @@
     <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
-    <script type="module">
-      import { inject } from 'https://cdn.jsdelivr.net/npm/@vercel/analytics@1/dist/index.mjs';
-      inject();
-    </script>
   </head>
   <body>
     <a class="skip-link" href="#work">Skip to content</a>
@@ -523,5 +519,11 @@
     <script src="aurora.js"></script>
     <script src="script.js"></script>
     <script src="carousel.js"></script>
+
+    <!-- ===== VERCEL WEB ANALYTICS ===== -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>
