@@ -870,8 +870,8 @@ h3 {
    Cards behind step down and to the right, as in the PhotoStack pattern. */
 .card-stack {
   position: relative;
-  width: min(560px, 100%);
-  aspect-ratio: 1 / 1; /* a boxy square deck rather than a tall rectangle */
+  width: min(430px, 100%);
+  aspect-ratio: 1 / 1.04; /* a boxy square deck rather than a tall rectangle */
   margin: 0 auto;
   padding: 0;
   list-style: none;
@@ -1000,7 +1000,7 @@ h3 {
 /* a full written review: readable text rather than a headline */
 .quote .quote-body p {
   font-family: var(--text);
-  font-size: clamp(0.96rem, 1.15vw, 1.05rem);
+  font-size: 0.9rem;
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1.55;
@@ -1637,7 +1637,8 @@ body.modal-open {
 
 @media (max-width: 560px) {
   .card-stack {
-    aspect-ratio: 1 / 1.22; /* squarest the review text allows on a phone */
+    width: min(296px, 100%);
+    aspect-ratio: 1 / 1.34; /* squarest the review text allows on a phone */
   }
 
   .stack-item {
@@ -1646,12 +1647,12 @@ body.modal-open {
 
   .quote {
     gap: 12px;
-    padding: 18px 18px 16px;
+    padding: 16px 16px 14px;
   }
 
   .quote .quote-body p {
-    font-size: 0.9rem;
-    line-height: 1.45;
+    font-size: 0.82rem;
+    line-height: 1.42;
   }
 
   .quote-mark svg {
